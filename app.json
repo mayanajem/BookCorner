@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "NextPage",
+    "slug": "nextpage",
+    "scheme": "nextpage",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router"
+    ],
+    "web": {
+      "bundler": "metro"
+    },
+    "extra": {
+      "router": {}
+    }
+  }
+}
