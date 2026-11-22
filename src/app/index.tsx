@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { Link, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import type { PropsWithChildren } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -77,6 +77,7 @@ export default function WelcomeScreen() {
         Gather the books you love. Remember where you left off. Make a little
         more room for reading.
       </Text>
+      <Link href="/library" style={styles.libraryLink}>Browse sample library</Link>
       <Text style={[ui.subtitle, { textAlign: "center", fontSize: 13 }]}>
         Your books, your pace, your personal reading journal.
       </Text>
@@ -161,6 +162,7 @@ function BookCover({
 
 
 const styles = StyleSheet.create({
+  libraryLink: { color: "#FFFFFF", backgroundColor: "#29483E", borderRadius: 12, textAlign: "center", padding: 16, fontSize: 16, fontWeight: "700" },
   safe: { flex: 1, backgroundColor: colors.paper },
   content: {
     flexGrow: 1,
@@ -209,3 +211,4 @@ const styles = StyleSheet.create({
   coverRule: { height: 1, width: "40%", backgroundColor: "#FFFFFFAA" },
   coverAuthor: { fontSize: 8, color: "#FFFFFFEE" },
 });
+
