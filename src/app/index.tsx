@@ -112,7 +112,7 @@ function Brand() {
         </Text>
       </View>
       <Text style={{ fontFamily: serif, color: colors.forest, fontSize: 25 }}>
-        NextPage
+        BookCorner
       </Text>
     </View>
   );
@@ -138,7 +138,7 @@ function BookCover({
     >
       <View style={styles.spine} />
       <Text style={[styles.coverKicker, large && { fontSize: 11 }]}>
-        NEXTPAGE EDITION
+        BOOKCORNER EDITION
       </Text>
       <Text
         numberOfLines={4}

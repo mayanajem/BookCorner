@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "NextPage",
-    "slug": "nextpage",
-    "scheme": "nextpage",
+    "name": "BookCorner",
+    "slug": "bookcorner",
+    "scheme": "bookcorner",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
