@@ -3,6 +3,8 @@ import { StatusBar } from "expo-status-bar";
 import { createContext, useContext, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+export const unstable_settings = { initialRouteName: "library" };
+
 type AuthActions = {
   signIn: () => void;
   logout: () => void;
@@ -38,6 +40,7 @@ export default function RootLayout() {
           </Stack.Protected>
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="library" />
+            <Stack.Screen name="details" />
           </Stack.Protected>
         </Stack>
       </AuthContext.Provider>

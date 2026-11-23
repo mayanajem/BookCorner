@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
 import { useAuth } from "./_layout";
 
-const demoEmail = "reader@nextpage.com";
+const demoEmail = "reader@bookcorner.com";
 const demoPassword = "Read1234!";
 
 const loginSchema = z.object({

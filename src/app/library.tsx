@@ -1,21 +1,16 @@
+import { router } from "expo-router";
+import { useState } from "react";
 import { useAuth } from "./_layout";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-const sampleBooks = [
-  { title: "Atomic Habits", author: "James Clear", status: "Reading", color: "#806033" },
-  { title: "The Alchemist", author: "Paulo Coelho", status: "Finished", color: "#A7543B" },
-  { title: "The Silent Patient", author: "Alex Michaelides", status: "Want to read", color: "#506E67" },
-  { title: "The Midnight Library", author: "Matt Haig", status: "Reading", color: "#48546C" },
-  { title: "It Ends with Us", author: "Colleen Hoover", status: "Want to read", color: "#995E72" },
-  { title: "The Psychology of Money", author: "Morgan Housel", status: "Finished", color: "#637951" },
-];
+import BookFilters from "../components/BookFilters";
+import { sampleBooks } from "../data/sampleBooks";
 
 type SampleBook = (typeof sampleBooks)[number];
 
-function BookCard({ book }: { book: SampleBook }) {
+function BookCard({ book, onOpen }: { book: SampleBook; onOpen: (book: SampleBook) => void }) {
   return (
-    <View style={styles.card}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`Open ${book.title}`} onPress={() => onOpen(book)} style={styles.card}>
       <View style={[styles.cover, { backgroundColor: book.color }]}>
         <Text style={styles.coverTitle}>{book.title}</Text>
       </View>
@@ -24,20 +19,45 @@ function BookCard({ book }: { book: SampleBook }) {
         <Text style={styles.author}>{book.author}</Text>
         <Text style={styles.badge}>{book.status}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
 export default function LibraryScreen() {
   const { logout } = useAuth();
+  const [query, setQuery] = useState("");
+  const [selectedFilter, setSelectedFilter] = useState("All");
+  const search = query.trim().toLowerCase();
+  const visibleBooks = sampleBooks.filter((book) => {
+    const matchesStatus = selectedFilter === "All" || book.status === selectedFilter;
+    const matchesSearch = book.title.toLowerCase().includes(search) ||
+      book.author.toLowerCase().includes(search);
+    return matchesStatus && matchesSearch;
+  });
+
+  function openDetails(book: SampleBook) {
+    router.push({ pathname: "/details", params: { bookId: book.id } });
+  }
+
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Pressable accessibilityRole="button" onPress={logout}><Text style={styles.back}>Log out</Text></Pressable>
         <Text accessibilityRole="header" style={styles.heading}>My Library</Text>
-        <Text style={styles.author}>Browse six sample books and their reading statuses.</Text>
+        <TextInput
+          accessibilityLabel="Search books"
+          placeholder="Search by title or author"
+          placeholderTextColor="#657167"
+          value={query}
+          onChangeText={setQuery}
+          style={styles.search}
+        />
+        <BookFilters onChange={setSelectedFilter} selected={selectedFilter} />
+        {visibleBooks.length === 0 && (
+          <Text style={styles.author}>No books match your search or filter.</Text>
+        )}
         <View style={styles.list}>
-          {sampleBooks.map((book) => <BookCard key={book.title} book={book} />)}
+          {visibleBooks.map((book) => <BookCard key={book.id} book={book} onOpen={openDetails} />)}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -51,6 +71,7 @@ const styles = StyleSheet.create({
   content: { width: "100%", maxWidth: 620, alignSelf: "center", padding: 24, gap: 12 },
   back: { color: "#29483E", fontSize: 15, fontWeight: "600", alignSelf: "flex-start", paddingVertical: 10 },
   heading: { color: "#29483E", fontFamily: serif, fontSize: 38 },
+  search: { color: "#252A26", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DDDCD1", borderRadius: 10, padding: 12, fontSize: 16 },
   list: { marginTop: 10, gap: 12 },
   card: { flexDirection: "row", alignItems: "center", gap: 16, padding: 14, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DDDCD1" },
   cover: { width: 70, minHeight: 92, borderRadius: 5, padding: 9, justifyContent: "center" },
