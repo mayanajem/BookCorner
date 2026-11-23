@@ -1,5 +1,5 @@
-import { Link, Stack } from "expo-router";
-import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useAuth } from "./_layout";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const sampleBooks = [
@@ -29,11 +29,11 @@ function BookCard({ book }: { book: SampleBook }) {
 }
 
 export default function LibraryScreen() {
+  const { logout } = useAuth();
   return (
     <SafeAreaView style={styles.screen}>
-      <Stack.Screen options={{ headerShown: false }} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Link href="/" replace style={styles.back}>‹ Back to welcome</Link>
+        <Pressable accessibilityRole="button" onPress={logout}><Text style={styles.back}>Log out</Text></Pressable>
         <Text accessibilityRole="header" style={styles.heading}>My Library</Text>
         <Text style={styles.author}>Browse six sample books and their reading statuses.</Text>
         <View style={styles.list}>

@@ -1,5 +1,4 @@
-import { Link, Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
+import { Link } from "expo-router";
 import type { PropsWithChildren } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -45,8 +44,6 @@ export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   return (
     <AppScreen>
-      <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar style="dark" />
       <View style={{ paddingTop: insets.top + 12 }}>
         <Brand />
       </View>
@@ -77,7 +74,7 @@ export default function WelcomeScreen() {
         Gather the books you love. Remember where you left off. Make a little
         more room for reading.
       </Text>
-      <Link href="/library" style={styles.libraryLink}>Browse sample library</Link>
+      <Link href="/login" style={styles.libraryLink}>Open my library</Link>
       <Text style={[ui.subtitle, { textAlign: "center", fontSize: 13 }]}>
         Your books, your pace, your personal reading journal.
       </Text>
