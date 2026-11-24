@@ -4,9 +4,11 @@ import { useAuth } from "./_layout";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BookFilters from "../components/BookFilters";
+import FriendSuggestion from "../components/FriendSuggestion";
 import LibraryStatus from "../components/LibraryStatus";
 import { useBooks } from "../context/BooksContext";
 import type { sampleBooks } from "../data/sampleBooks";
+import { friendSuggestion } from "../data/sampleFriends";
 
 type SampleBook = (typeof sampleBooks)[number];
 
@@ -32,6 +34,10 @@ export default function LibraryScreen() {
   const [query, setQuery] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("All");
   const search = query.trim().toLowerCase();
+  const hasSuggestion = books.some((book) =>
+    book.title.toLowerCase() === friendSuggestion.title.toLowerCase() &&
+    book.author.toLowerCase() === friendSuggestion.author.toLowerCase()
+  );
   const visibleBooks = books.filter((book) => {
     const matchesStatus = selectedFilter === "All" || book.status === selectedFilter;
     const matchesSearch = book.title.toLowerCase().includes(search) ||
@@ -48,10 +54,16 @@ export default function LibraryScreen() {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Pressable accessibilityRole="button" onPress={logout}><Text style={styles.back}>Log out</Text></Pressable>
         <Text accessibilityRole="header" style={styles.heading}>My Library</Text>
+        <View style={styles.sections}>
+          <Link href="/friends" style={styles.back}>Friends &amp; activity</Link>
+          <Link href="/challenges" style={styles.back}>Challenges</Link>
+          <Link href="/profile" style={styles.back}>My profile</Link>
+        </View>
         {loading || loadError ? (
           <LibraryStatus loading={loading} error={loadError} onRetry={reload} />
         ) : (
           <>
+        {!hasSuggestion && <FriendSuggestion />}
         <Link href="/book-form" style={styles.back}>Add book</Link>
         {message ? <Text accessibilityRole="alert" style={styles.author}>{message}</Text> : null}
         <TextInput
@@ -86,6 +98,7 @@ const styles = StyleSheet.create({
   heading: { color: "#29483E", fontFamily: serif, fontSize: 38 },
   search: { color: "#252A26", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DDDCD1", borderRadius: 10, padding: 12, fontSize: 16 },
   list: { marginTop: 10, gap: 12 },
+  sections: { flexDirection: "row", flexWrap: "wrap", gap: 16 },
   card: { flexDirection: "row", alignItems: "center", gap: 16, padding: 14, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DDDCD1" },
   cover: { width: 70, minHeight: 92, borderRadius: 5, padding: 9, justifyContent: "center" },
   coverTitle: { color: "#FFFFFF", fontFamily: serif, fontSize: 13 },

@@ -44,6 +44,9 @@ export default function RootLayout() {
             <Stack.Screen name="library" />
             <Stack.Screen name="details" />
             <Stack.Screen name="book-form" />
+            <Stack.Screen name="profile" />
+            <Stack.Screen name="friends" />
+            <Stack.Screen name="challenges" />
           </Stack.Protected>
         </Stack>
         </BooksProvider>
