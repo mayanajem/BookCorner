@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { createContext, useContext, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { BooksProvider } from "../context/BooksContext";
 
 export const unstable_settings = { initialRouteName: "library" };
 
@@ -33,6 +34,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="dark" />
       <AuthContext.Provider value={{ signIn, logout }}>
+        <BooksProvider>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Protected guard={!signedIn}>
             <Stack.Screen name="index" />
@@ -41,8 +43,10 @@ export default function RootLayout() {
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="library" />
             <Stack.Screen name="details" />
+            <Stack.Screen name="book-form" />
           </Stack.Protected>
         </Stack>
+        </BooksProvider>
       </AuthContext.Provider>
     </SafeAreaProvider>
   );

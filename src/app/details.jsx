@@ -1,11 +1,19 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { sampleBooks } from "../data/sampleBooks";
+import { useBooks } from "../context/BooksContext";
 
 export default function BookDetails() {
   const { bookId } = useLocalSearchParams();
-  const book = sampleBooks.find((item) => item.id === bookId);
+  const { books, deleteBook } = useBooks();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const book = books.find((item) => item.id === bookId);
+
+  function removeBook() {
+    deleteBook(book.id);
+    router.dismissTo({ pathname: "/library", params: { message: "Book deleted." } });
+  }
 
   function goBack() {
     if (router.canGoBack()) {
@@ -28,6 +36,18 @@ export default function BookDetails() {
             <Text style={styles.text}>Genre: {book.genre}</Text>
             <Text style={styles.text}>Status: {book.status}</Text>
             <Text style={styles.text}>{book.currentPage} of {book.totalPages} pages read</Text>
+            {book.rating ? <Text style={styles.text}>Rating: {book.rating} / 5</Text> : null}
+            {book.notes ? <Text style={styles.text}>{book.notes}</Text> : null}
+            <Link href={{ pathname: "/book-form", params: { bookId: book.id } }} style={styles.backText}>Edit book</Link>
+            {confirmDelete ? (
+              <View style={styles.confirm}>
+                <Text style={styles.text}>Delete this book from your library?</Text>
+                <Pressable accessibilityRole="button" onPress={() => setConfirmDelete(false)}><Text style={styles.backText}>Keep book</Text></Pressable>
+                <Pressable accessibilityRole="button" onPress={removeBook}><Text style={styles.danger}>Confirm delete</Text></Pressable>
+              </View>
+            ) : (
+              <Pressable accessibilityRole="button" onPress={() => setConfirmDelete(true)}><Text style={styles.danger}>Delete book</Text></Pressable>
+            )}
           </View>
         ) : (
           <Text accessibilityRole="header" style={styles.heading}>Book not found</Text>
@@ -45,4 +65,6 @@ const styles = StyleSheet.create({
   details: { backgroundColor: "#FFFFFF", borderColor: "#DDDCD1", borderWidth: 1, borderRadius: 16, padding: 20, gap: 12 },
   heading: { color: "#29483E", fontSize: 32, fontFamily: Platform.select({ android: "serif", default: "Georgia" }) },
   text: { color: "#657167", fontSize: 16 },
+  confirm: { gap: 10 },
+  danger: { color: "#A03026", fontWeight: "600" },
 });

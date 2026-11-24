@@ -1,10 +1,11 @@
-import { router } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useAuth } from "./_layout";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BookFilters from "../components/BookFilters";
-import { sampleBooks } from "../data/sampleBooks";
+import { useBooks } from "../context/BooksContext";
+import type { sampleBooks } from "../data/sampleBooks";
 
 type SampleBook = (typeof sampleBooks)[number];
 
@@ -25,10 +26,12 @@ function BookCard({ book, onOpen }: { book: SampleBook; onOpen: (book: SampleBoo
 
 export default function LibraryScreen() {
   const { logout } = useAuth();
+  const { books } = useBooks();
+  const { message } = useLocalSearchParams<{ message?: string }>();
   const [query, setQuery] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("All");
   const search = query.trim().toLowerCase();
-  const visibleBooks = sampleBooks.filter((book) => {
+  const visibleBooks = books.filter((book) => {
     const matchesStatus = selectedFilter === "All" || book.status === selectedFilter;
     const matchesSearch = book.title.toLowerCase().includes(search) ||
       book.author.toLowerCase().includes(search);
@@ -44,6 +47,8 @@ export default function LibraryScreen() {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Pressable accessibilityRole="button" onPress={logout}><Text style={styles.back}>Log out</Text></Pressable>
         <Text accessibilityRole="header" style={styles.heading}>My Library</Text>
+        <Link href="/book-form" style={styles.back}>Add book</Link>
+        {message ? <Text accessibilityRole="alert" style={styles.author}>{message}</Text> : null}
         <TextInput
           accessibilityLabel="Search books"
           placeholder="Search by title or author"
@@ -53,7 +58,8 @@ export default function LibraryScreen() {
           style={styles.search}
         />
         <BookFilters onChange={setSelectedFilter} selected={selectedFilter} />
-        {visibleBooks.length === 0 && (
+        {books.length === 0 && <Text style={styles.author}>Your library is empty. Add a book to get started.</Text>}
+        {books.length > 0 && visibleBooks.length === 0 && (
           <Text style={styles.author}>No books match your search or filter.</Text>
         )}
         <View style={styles.list}>
