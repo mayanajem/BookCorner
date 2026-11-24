@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BookField from "../components/BookField";
 import LibraryStatus from "../components/LibraryStatus";
@@ -20,17 +20,20 @@ export default function BookFormScreen() {
 }
 
 function BookForm() {
-  const { bookId } = useLocalSearchParams();
+  const { bookId, suggestedTitle, suggestedAuthor, suggestedGenre, suggestedTotal } = useLocalSearchParams();
   const { books, addBook, editBook } = useBooks();
   const book = books.find((item) => item.id === bookId);
-  const [title, setTitle] = useState(book?.title ?? "");
-  const [author, setAuthor] = useState(book?.author ?? "");
-  const [genre, setGenre] = useState(book?.genre ?? "");
+  const [title, setTitle] = useState(book?.title ?? firstValue(suggestedTitle));
+  const [author, setAuthor] = useState(book?.author ?? firstValue(suggestedAuthor));
+  const [genre, setGenre] = useState(book?.genre ?? firstValue(suggestedGenre));
   const [status, setStatus] = useState(book?.status ?? "Want to read");
-  const [total, setTotal] = useState(book ? String(book.totalPages) : "");
+  const [total, setTotal] = useState(book ? String(book.totalPages) : firstValue(suggestedTotal));
   const [current, setCurrent] = useState(book ? String(book.currentPage) : "0");
   const [rating, setRating] = useState(book?.rating ? String(book.rating) : "");
   const [notes, setNotes] = useState(book?.notes ?? "");
+  const [favorite, setFavorite] = useState(book?.favorite ?? false);
+  const [review, setReview] = useState(book?.review ?? "");
+  const [quote, setQuote] = useState(book?.quote ?? "");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -41,7 +44,10 @@ function BookForm() {
 
   async function saveBook() {
     const result = bookSchema.safeParse({
-      title, author, genre, status, notes,
+      title, author, genre, status, notes, favorite, review, quote,
+      reviewedAt: review.trim() ? (
+        book?.review === review.trim() && book.reviewedAt ? book.reviewedAt : new Date().toISOString()
+      ) : undefined,
       totalPages: total.trim() ? Number(total) : NaN,
       currentPage: current.trim() ? Number(current) : NaN,
       rating: rating.trim() ? Number(rating) : undefined,
@@ -92,7 +98,13 @@ function BookForm() {
             <BookField label="Total pages" value={total} onChangeText={setTotal} keyboardType="number-pad" />
             <BookField label="Current page" value={current} onChangeText={setCurrent} keyboardType="number-pad" />
             <BookField label="Rating (optional)" value={rating} onChangeText={setRating} keyboardType="number-pad" />
-            <BookField label="Notes or favorite quote (optional)" value={notes} onChangeText={setNotes} multiline />
+            <BookField label="Review (optional)" value={review} onChangeText={setReview} multiline />
+            <BookField label="Favorite quote (optional)" value={quote} onChangeText={setQuote} multiline />
+            <BookField label="Notes (optional)" value={notes} onChangeText={setNotes} multiline />
+            <View style={styles.favorite}>
+              <Text style={styles.link}>Mark as favorite</Text>
+              <Switch accessibilityLabel="Mark as favorite" value={favorite} onValueChange={setFavorite} />
+            </View>
             {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
             <Pressable accessibilityRole="button" onPress={saveBook} disabled={saving} style={styles.save}>
               {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.lightText}>Save book</Text>}
@@ -104,12 +116,17 @@ function BookForm() {
   );
 }
 
+function firstValue(value) {
+  return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#F8F5EF" },
   content: { width: "100%", maxWidth: 620, alignSelf: "center", padding: 24, gap: 14 },
   heading: { color: "#29483E", fontSize: 32, fontWeight: "600" },
   link: { color: "#29483E", fontWeight: "600", paddingVertical: 5 },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  favorite: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   option: { backgroundColor: "#E3E9DF", paddingHorizontal: 10, borderRadius: 8 },
   selected: { backgroundColor: "#29483E" },
   lightText: { color: "#FFFFFF", fontWeight: "700" },

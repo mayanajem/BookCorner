@@ -50,6 +50,9 @@ export default function BookDetails() {
             <Text style={styles.text}>Status: {book.status}</Text>
             <Text style={styles.text}>{book.currentPage} of {book.totalPages} pages read</Text>
             {book.rating ? <Text style={styles.text}>Rating: {book.rating} / 5</Text> : null}
+            {book.favorite ? <Text style={styles.text}>Favorite book</Text> : null}
+            {book.review ? <Text style={styles.text}>Review: {book.review}</Text> : null}
+            {book.quote ? <Text style={styles.text}>Favorite quote: “{book.quote}”</Text> : null}
             {book.notes ? <Text style={styles.text}>{book.notes}</Text> : null}
             <Link href={{ pathname: "/book-form", params: { bookId: book.id } }} style={styles.backText}>Edit book</Link>
             {confirmDelete ? (
