@@ -1,38 +1,76 @@
-import { createContext, useContext, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { sampleBooks } from "../data/sampleBooks";
+import { loadLibrary, saveLibrary } from "../utils/libraryStorage";
 
 /** @typedef {(typeof sampleBooks)[number]} Book */
 /** @typedef {Omit<Book, "id" | "color">} BookInput */
 /** @type {import("react").Context<{
  *   books: Book[],
- *   addBook: (input: BookInput) => void,
- *   editBook: (id: string, input: BookInput) => void,
- *   deleteBook: (id: string) => void
+ *   loading: boolean,
+ *   loadError: string,
+ *   reload: () => Promise<void>,
+ *   addBook: (input: BookInput) => Promise<void>,
+ *   editBook: (id: string, input: BookInput) => Promise<void>,
+ *   deleteBook: (id: string) => Promise<void>
  * } | null>} */
 const BooksContext = createContext(null);
 
 export function BooksProvider({ children }) {
-  const [books, setBooks] = useState(sampleBooks);
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const saving = useRef(false);
+
+  function loadBooks() {
+    return loadLibrary(AsyncStorage, sampleBooks)
+      .then(setBooks)
+      .catch(() => setLoadError("Could not load your library. Try again."))
+      .finally(() => setLoading(false));
+  }
+
+  async function reload() {
+    setLoading(true);
+    setLoadError("");
+    await loadBooks();
+  }
+
+  useEffect(() => {
+    void loadBooks();
+  }, []);
+
+  async function updateBooks(nextBooks) {
+    if (loading || loadError || saving.current) {
+      throw new Error("The library is busy.");
+    }
+    saving.current = true;
+    try {
+      await saveLibrary(AsyncStorage, nextBooks);
+      setBooks(nextBooks);
+    } finally {
+      saving.current = false;
+    }
+  }
 
   function addBook(input) {
-    setBooks((current) => [
-      ...current,
+    return updateBooks([
+      ...books,
       { ...input, id: String(Date.now()), color: "#506E67" },
     ]);
   }
 
   function editBook(id, input) {
-    setBooks((current) => current.map((book) => (
+    return updateBooks(books.map((book) => (
       book.id === id ? { ...book, ...input } : book
     )));
   }
 
   function deleteBook(id) {
-    setBooks((current) => current.filter((book) => book.id !== id));
+    return updateBooks(books.filter((book) => book.id !== id));
   }
 
   return (
-    <BooksContext.Provider value={{ books, addBook, editBook, deleteBook }}>
+    <BooksContext.Provider value={{ books, loading, loadError, reload, addBook, editBook, deleteBook }}>
       {children}
     </BooksContext.Provider>
   );

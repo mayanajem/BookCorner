@@ -1,12 +1,25 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BookField from "../components/BookField";
+import LibraryStatus from "../components/LibraryStatus";
 import { useBooks } from "../context/BooksContext";
 import { bookSchema, statuses } from "../schemas/bookSchema";
 
 export default function BookFormScreen() {
+  const { loading, loadError, reload } = useBooks();
+  if (loading || loadError) {
+    return (
+      <SafeAreaView style={styles.screen}>
+        <LibraryStatus loading={loading} error={loadError} onRetry={reload} />
+      </SafeAreaView>
+    );
+  }
+  return <BookForm />;
+}
+
+function BookForm() {
   const { bookId } = useLocalSearchParams();
   const { books, addBook, editBook } = useBooks();
   const book = books.find((item) => item.id === bookId);
@@ -19,13 +32,14 @@ export default function BookFormScreen() {
   const [rating, setRating] = useState(book?.rating ? String(book.rating) : "");
   const [notes, setNotes] = useState(book?.notes ?? "");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   function goBack() {
     if (router.canGoBack()) router.back();
     else router.replace("/library");
   }
 
-  function saveBook() {
+  async function saveBook() {
     const result = bookSchema.safeParse({
       title, author, genre, status, notes,
       totalPages: total.trim() ? Number(total) : NaN,
@@ -36,15 +50,23 @@ export default function BookFormScreen() {
       setError(result.error.issues[0].message);
       return;
     }
-    if (book) editBook(book.id, result.data);
-    else addBook(result.data);
-    router.dismissTo({ pathname: "/library", params: { message: book ? "Book updated." : "Book added." } });
+    setError("");
+    setSaving(true);
+    try {
+      if (book) await editBook(book.id, result.data);
+      else await addBook(result.data);
+      router.dismissTo({ pathname: "/library", params: { message: book ? "Book updated." : "Book added." } });
+    } catch {
+      setError("Could not save the book. Try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityRole="button" onPress={goBack}><Text style={styles.link}>Cancel</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={goBack} disabled={saving}><Text style={styles.link}>Cancel</Text></Pressable>
         <Text accessibilityRole="header" style={styles.heading}>
           {book ? "Edit book" : bookId ? "Book not found" : "Add book"}
         </Text>
@@ -72,8 +94,8 @@ export default function BookFormScreen() {
             <BookField label="Rating (optional)" value={rating} onChangeText={setRating} keyboardType="number-pad" />
             <BookField label="Notes or favorite quote (optional)" value={notes} onChangeText={setNotes} multiline />
             {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-            <Pressable accessibilityRole="button" onPress={saveBook} style={styles.save}>
-              <Text style={styles.lightText}>Save book</Text>
+            <Pressable accessibilityRole="button" onPress={saveBook} disabled={saving} style={styles.save}>
+              {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.lightText}>Save book</Text>}
             </Pressable>
           </>
         )}

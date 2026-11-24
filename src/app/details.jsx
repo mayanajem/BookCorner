@@ -1,18 +1,29 @@
 import { Link, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import LibraryStatus from "../components/LibraryStatus";
 import { useBooks } from "../context/BooksContext";
 
 export default function BookDetails() {
   const { bookId } = useLocalSearchParams();
-  const { books, deleteBook } = useBooks();
+  const { books, deleteBook, loading, loadError, reload } = useBooks();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
   const book = books.find((item) => item.id === bookId);
 
-  function removeBook() {
-    deleteBook(book.id);
-    router.dismissTo({ pathname: "/library", params: { message: "Book deleted." } });
+  async function removeBook() {
+    setDeleting(true);
+    setError("");
+    try {
+      await deleteBook(book.id);
+      router.dismissTo({ pathname: "/library", params: { message: "Book deleted." } });
+    } catch {
+      setError("Could not delete this book. Try again.");
+    } finally {
+      setDeleting(false);
+    }
   }
 
   function goBack() {
@@ -26,10 +37,12 @@ export default function BookDetails() {
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Pressable accessibilityRole="button" onPress={goBack} style={styles.back}>
+        <Pressable accessibilityRole="button" onPress={goBack} disabled={deleting} style={styles.back}>
           <Text style={styles.backText}>‹ Back to library</Text>
         </Pressable>
-        {book ? (
+        {loading || loadError ? (
+          <LibraryStatus loading={loading} error={loadError} onRetry={reload} />
+        ) : book ? (
           <View style={styles.details}>
             <Text accessibilityRole="header" style={styles.heading}>{book.title}</Text>
             <Text style={styles.text}>By {book.author}</Text>
@@ -42,8 +55,11 @@ export default function BookDetails() {
             {confirmDelete ? (
               <View style={styles.confirm}>
                 <Text style={styles.text}>Delete this book from your library?</Text>
-                <Pressable accessibilityRole="button" onPress={() => setConfirmDelete(false)}><Text style={styles.backText}>Keep book</Text></Pressable>
-                <Pressable accessibilityRole="button" onPress={removeBook}><Text style={styles.danger}>Confirm delete</Text></Pressable>
+                <Pressable accessibilityRole="button" onPress={() => { setConfirmDelete(false); setError(""); }} disabled={deleting}><Text style={styles.backText}>Keep book</Text></Pressable>
+                <Pressable accessibilityRole="button" onPress={removeBook} disabled={deleting}>
+                  {deleting ? <ActivityIndicator color="#A03026" /> : <Text style={styles.danger}>Confirm delete</Text>}
+                </Pressable>
+                {error ? <Text accessibilityRole="alert" style={styles.danger}>{error}</Text> : null}
               </View>
             ) : (
               <Pressable accessibilityRole="button" onPress={() => setConfirmDelete(true)}><Text style={styles.danger}>Delete book</Text></Pressable>

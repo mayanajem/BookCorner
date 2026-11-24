@@ -4,6 +4,7 @@ import { useAuth } from "./_layout";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BookFilters from "../components/BookFilters";
+import LibraryStatus from "../components/LibraryStatus";
 import { useBooks } from "../context/BooksContext";
 import type { sampleBooks } from "../data/sampleBooks";
 
@@ -26,7 +27,7 @@ function BookCard({ book, onOpen }: { book: SampleBook; onOpen: (book: SampleBoo
 
 export default function LibraryScreen() {
   const { logout } = useAuth();
-  const { books } = useBooks();
+  const { books, loading, loadError, reload } = useBooks();
   const { message } = useLocalSearchParams<{ message?: string }>();
   const [query, setQuery] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("All");
@@ -47,6 +48,10 @@ export default function LibraryScreen() {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Pressable accessibilityRole="button" onPress={logout}><Text style={styles.back}>Log out</Text></Pressable>
         <Text accessibilityRole="header" style={styles.heading}>My Library</Text>
+        {loading || loadError ? (
+          <LibraryStatus loading={loading} error={loadError} onRetry={reload} />
+        ) : (
+          <>
         <Link href="/book-form" style={styles.back}>Add book</Link>
         {message ? <Text accessibilityRole="alert" style={styles.author}>{message}</Text> : null}
         <TextInput
@@ -65,6 +70,8 @@ export default function LibraryScreen() {
         <View style={styles.list}>
           {visibleBooks.map((book) => <BookCard key={book.id} book={book} onOpen={openDetails} />)}
         </View>
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
