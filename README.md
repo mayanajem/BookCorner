@@ -29,6 +29,12 @@ You can also tap **Fill demo credentials** on the login screen.
 
 Book and login forms use Zod validation. Your books and personal challenge progress are saved locally so they are still there when you reopen the app.
 
+## Quick demo
+
+1. Tap **Sign in** with both fields empty to see the validation, then use the demo login.
+2. Add a book, open its details, and edit the current page. Reopen the app and sign in again to check that the change was saved.
+3. Search for a title, then try deleting your test book. Tap **Keep book** once to see how cancellation works.
+
 ## Project One limits
 
 The login and friend activity use sample data. There’s no online account or cross-device syncing. You’ll sign in again when you restart the app.
@@ -41,4 +47,4 @@ The screenshots are from the Expo web preview at phone width. See [DEMO.md](DEMO
 
 ## AI and design tools
 
-We used AI to understand parts of the code, work through code suggestions, write the setup steps in the README, and make the screen-flow diagram. Before pushing to GitHub, we also used AI to plan which changes would go together in each feature commit. We used Figma to explore logo ideas, try different colors, and decide on the app’s overall look.
+I used AI to understand parts of the code, work through code suggestions, write the setup steps in the README, and make the screen-flow diagram. Before pushing to GitHub, I also used AI to plan which changes would go together in each feature commit. I used Figma to explore logo ideas, try different colors, and decide on the app’s overall look.
