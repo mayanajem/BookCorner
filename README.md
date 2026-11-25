@@ -39,6 +39,6 @@ The login and friend activity use sample data. There’s no online account or cr
 
 The screenshots are from the Expo web preview at phone width. See [DEMO.md](DEMO.md) for the walkthrough. Run `npm test` to check validation and local storage.
 
-## AI use
+## AI and design tools
 
-I used ChatGPT and Codex to help plan and build parts of the app, test the main screens, and prepare the documentation. AI also helped organize the GitHub commits after the app had been built.
+We used AI to understand parts of the code, work through code suggestions, write the setup steps in the README, and make the screen-flow diagram. Before pushing to GitHub, we also used AI to plan which changes would go together in each feature commit. We used Figma to explore logo ideas, try different colors, and decide on the app’s overall look.
