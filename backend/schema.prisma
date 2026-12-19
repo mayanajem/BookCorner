@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String @id @default(cuid())
+  name         String
+  email        String @unique
+  passwordHash String
+  books        Book[]
+}
+
+model Book {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  author      String
+  genre       String
+  status      String
+  totalPages  Int
+  currentPage Int       @default(0)
+  rating      Int?
+  notes       String    @default("")
+  favorite    Boolean   @default(false)
+  quote       String    @default("")
+  review      String    @default("")
+  reviewedAt  DateTime?
+  color       String    @default("#506E67")
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
