@@ -1,15 +1,14 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { sampleBooks } from "../data/sampleBooks";
-import { loadLibrary, saveLibrary } from "../utils/libraryStorage";
+import { createContext, useContext, useEffect, useState } from "react";
+import { useAuth } from "./AuthContext";
+import { request } from "./api";
 
-/** @typedef {(typeof sampleBooks)[number]} Book */
+/** @typedef {(typeof import("../data/sampleBooks").sampleBooks)[number]} Book */
 /** @typedef {Omit<Book, "id" | "color">} BookInput */
 /** @type {import("react").Context<{
  *   books: Book[],
  *   loading: boolean,
  *   loadError: string,
- *   reload: () => Promise<void>,
+ *   reload: () => void,
  *   addBook: (input: BookInput) => Promise<void>,
  *   editBook: (id: string, input: BookInput) => Promise<void>,
  *   deleteBook: (id: string) => Promise<void>
@@ -20,53 +19,49 @@ export function BooksProvider({ children }) {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const saving = useRef(false);
+  const { token, logout } = useAuth();
 
-  function loadBooks() {
-    return loadLibrary(AsyncStorage, sampleBooks)
-      .then(setBooks)
-      .catch(() => setLoadError("Could not load your library. Try again."))
-      .finally(() => setLoading(false));
+  async function libraryRequest(path, method, body) {
+    try {
+      return await request("/books" + path, method, body, token);
+    } catch (error) {
+      if (error.status === 401) logout();
+      throw error;
+    }
   }
 
-  async function reload() {
+  const [retry, setRetry] = useState(0);
+
+  function reload() {
     setLoading(true);
     setLoadError("");
-    await loadBooks();
+    setRetry(count => count + 1);
   }
 
   useEffect(() => {
-    void loadBooks();
-  }, []);
+    if (!token) return;
+    request("/books", "GET", undefined, token)
+      .then(data => setBooks(data.books))
+      .catch(error => {
+        if (error.status === 401) logout();
+        else setLoadError(error.message);
+      })
+      .finally(() => setLoading(false));
+  }, [token, retry, logout]);
 
-  async function updateBooks(nextBooks) {
-    if (loading || loadError || saving.current) {
-      throw new Error("The library is busy.");
-    }
-    saving.current = true;
-    try {
-      await saveLibrary(AsyncStorage, nextBooks);
-      setBooks(nextBooks);
-    } finally {
-      saving.current = false;
-    }
+  async function addBook(input) {
+    const { book } = await libraryRequest("", "POST", input);
+    setBooks(current => [book, ...current]);
   }
 
-  function addBook(input) {
-    return updateBooks([
-      ...books,
-      { ...input, id: String(Date.now()), color: "#506E67" },
-    ]);
+  async function editBook(id, input) {
+    const { book } = await libraryRequest("/" + id, "PUT", input);
+    setBooks(current => current.map(item => item.id === id ? book : item));
   }
 
-  function editBook(id, input) {
-    return updateBooks(books.map((book) => (
-      book.id === id ? { ...book, ...input } : book
-    )));
-  }
-
-  function deleteBook(id) {
-    return updateBooks(books.filter((book) => book.id !== id));
+  async function deleteBook(id) {
+    await libraryRequest("/" + id, "DELETE");
+    setBooks(current => current.filter(item => item.id !== id));
   }
 
   return (
