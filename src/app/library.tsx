@@ -1,6 +1,6 @@
 import { Link, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { useAuth } from "./_layout";
+import { useAuth } from "../context/AuthContext";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BookFilters from "../components/BookFilters";

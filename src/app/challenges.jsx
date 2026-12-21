@@ -1,3 +1,4 @@
+import { useAuth } from "../context/AuthContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, Text } from "react-native";
@@ -15,7 +16,8 @@ function getStorageKey() {
 }
 
 export default function ChallengesScreen() {
-  const [storageKey] = useState(getStorageKey);
+  const { user } = useAuth();
+  const [storageKey] = useState(() => getStorageKey() + "-" + user.id);
   const [chapters, setChapters] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);

@@ -45,9 +45,6 @@ function BookForm() {
   async function saveBook() {
     const result = bookSchema.safeParse({
       title, author, genre, status, notes, favorite, review, quote,
-      reviewedAt: review.trim() ? (
-        book?.review === review.trim() && book.reviewedAt ? book.reviewedAt : new Date().toISOString()
-      ) : undefined,
       totalPages: total.trim() ? Number(total) : NaN,
       currentPage: current.trim() ? Number(current) : NaN,
       rating: rating.trim() ? Number(rating) : undefined,
@@ -62,8 +59,8 @@ function BookForm() {
       if (book) await editBook(book.id, result.data);
       else await addBook(result.data);
       router.dismissTo({ pathname: "/library", params: { message: book ? "Book updated." : "Book added." } });
-    } catch {
-      setError("Could not save the book. Try again.");
+    } catch (error) {
+      setError(error.message);
     } finally {
       setSaving(false);
     }

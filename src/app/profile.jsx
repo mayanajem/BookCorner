@@ -1,3 +1,4 @@
+import { useAuth } from "../context/AuthContext";
 import { Link, useLocalSearchParams } from "expo-router";
 import { Text } from "react-native";
 import LibraryStatus from "../components/LibraryStatus";
@@ -7,6 +8,7 @@ import { useBooks } from "../context/BooksContext";
 import { sampleFriends } from "../data/sampleFriends";
 
 export default function ProfileScreen() {
+  const { user } = useAuth();
   const { friendId } = useLocalSearchParams();
   const { books, loading, loadError, reload } = useBooks();
   const friend = sampleFriends.find((item) => item.id === friendId);
@@ -41,6 +43,7 @@ export default function ProfileScreen() {
 
   return (
     <ReaderScreen title="My Profile">
+      <Text style={readerText.body}>{user.name} · {user.email}</Text>
       {loading || loadError ? (
         <LibraryStatus loading={loading} error={loadError} onRetry={reload} />
       ) : (

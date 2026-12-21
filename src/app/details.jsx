@@ -19,8 +19,8 @@ export default function BookDetails() {
     try {
       await deleteBook(book.id);
       router.dismissTo({ pathname: "/library", params: { message: "Book deleted." } });
-    } catch {
-      setError("Could not delete this book. Try again.");
+    } catch (error) {
+      setError(error.message);
     } finally {
       setDeleting(false);
     }

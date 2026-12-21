@@ -3,38 +3,62 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
-import { useAuth } from "./_layout";
+import { useAuth } from "../context/AuthContext";
 
-const demoEmail = "reader@bookcorner.com";
-const demoPassword = "Read1234!";
+import { request } from "../context/api";
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, "Enter your email address.").email("Enter a valid email address."),
-  password: z.string().min(1, "Enter your password."),
+  password: z.string().min(8, "Use at least 8 characters."),
+});
+
+const registerSchema = loginSchema.extend({
+  name: z.string().trim().min(1, "Enter your name.").max(80),
 });
 
 export default function LoginScreen() {
+  const [register, setRegister] = useState(false);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
   const { signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  function handleLogin() {
-    const result = loginSchema.safeParse({ email, password });
+  async function handleLogin() {
+    if (busy) return;
+    setMessage("");
+    setError("");
+    const schema = register ? registerSchema : loginSchema;
+    const result = schema.safeParse({ name, email, password });
     if (!result.success) {
       setError(result.error.issues[0].message);
       return;
     }
-    if (result.data.email !== demoEmail || result.data.password !== demoPassword) {
-      setError("Email or password is incorrect. Try the demo credentials below.");
-      return;
+
+    setBusy(true);
+    try {
+      if (register) {
+        await request("/auth/register", "POST", result.data);
+        setPassword("");
+        setRegister(false);
+        setMessage("Account created. Sign in with your new password.");
+      } else {
+        const session = await request("/auth/login", "POST", result.data);
+        signIn(session);
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Please try again.");
+    } finally {
+      setBusy(false);
     }
-    signIn();
   }
 
-  function fillDemoCredentials() {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
+  function switchForm() {
+    setRegister(!register);
+    setMessage("");
+    setPassword("");
     setError("");
   }
 
@@ -42,8 +66,15 @@ export default function LoginScreen() {
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Link href="/" style={styles.link}>‹ Back to welcome</Link>
-        <Text accessibilityRole="header" style={styles.heading}>Welcome back</Text>
-        <Text style={styles.body}>Sign in to open your library.</Text>
+        <Text accessibilityRole="header" style={styles.heading}>{register ? "Create account" : "Welcome back"}</Text>
+        <Text style={styles.body}>{register ? "Use at least 8 characters for your password." : "Sign in to open your library."}</Text>
+        {message ? <Text accessibilityRole="alert" style={styles.link}>{message}</Text> : null}
+        {register && (
+          <>
+            <Text style={styles.label}>Name</Text>
+            <TextInput accessibilityLabel="Name" style={styles.input} value={name} onChangeText={setName} />
+          </>
+        )}
 
         <Text style={styles.label}>Email address</Text>
         <TextInput
@@ -61,7 +92,7 @@ export default function LoginScreen() {
         <TextInput
           accessibilityLabel="Password"
           autoCapitalize="none"
-          autoComplete="current-password"
+          autoComplete={register ? "new-password" : "current-password"}
           onChangeText={setPassword}
           onSubmitEditing={handleLogin}
           secureTextEntry
@@ -70,13 +101,12 @@ export default function LoginScreen() {
         />
 
         {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-        <Pressable accessibilityRole="button" onPress={handleLogin} style={styles.button}>
-          <Text style={styles.buttonText}>Sign in</Text>
+        <Pressable accessibilityRole="button" disabled={busy} onPress={handleLogin} style={styles.button}>
+          <Text style={styles.buttonText}>{busy ? "Please wait..." : register ? "Create account" : "Sign in"}</Text>
         </Pressable>
 
-        <Text selectable style={styles.body}>Demo login: {demoEmail} / {demoPassword}</Text>
-        <Pressable accessibilityRole="button" onPress={fillDemoCredentials}>
-          <Text style={styles.link}>Fill demo credentials</Text>
+        <Pressable accessibilityRole="button" disabled={busy} onPress={switchForm}>
+          <Text style={styles.link}>{register ? "Already have an account? Sign in" : "New here? Create an account"}</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
