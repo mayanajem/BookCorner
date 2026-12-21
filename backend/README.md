@@ -2,7 +2,7 @@
 
 Each reader has a separate library in PostgreSQL. I kept the same book fields as the Expo form so a reader can save their page, rating, notes, favorite quote and review together.
 
-The Expo app still uses the Project One demo login and local library. For now, you can try the API on its own. The demo account doesn't exist in the database.
+Register in the app or follow the steps below to create a reader in Postman.
 
 ## Run it locally
 
@@ -63,7 +63,3 @@ For PUT, include the optional fields you want to keep. Omitted fields reset to t
 ## Tests
 
 Run `npm test` inside `backend` after setting up a local test database. The tests start their own server, create temporary readers and remove them afterwards. They check login, duplicate emails, invalid pages and ratings, book changes and what happens when a second reader tries the same book ID.
-
-## AI use
-
-I used AI to help write the Express routes and Prisma schema, test the API with two accounts and put these setup steps together.

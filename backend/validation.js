@@ -1,3 +1,4 @@
+const { Buffer } = require("node:buffer");
 const { z } = require("zod");
 
 const loginSchema = z.strictObject({
