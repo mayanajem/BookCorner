@@ -1,50 +1,59 @@
 # BookCorner
 
-BookCorner is a reading tracker for students and anyone who enjoys reading. It keeps your books, reading progress, and reviews in one place. You can also see what sample friends are reading and get a book suggestion based on what they liked.
+BookCorner is a reading tracker for students and anyone who enjoys reading. I wanted one place to keep my books, remember where I stopped and save quotes and reviews.
 
-## Run it
+The Expo app is in the main folder. The Express API and Prisma schema are in [backend](backend). Each reader has a separate library in PostgreSQL.
 
-Use Node.js 22 LTS (22.13 or later). Clone or download the repo, open its folder, and run:
+## 1. Start the API
 
-```sh
+Install Node.js 22.13 or newer and PostgreSQL. Create an empty database called `bookcorner` in pgAdmin. From the project folder, run these commands in PowerShell.
+
+```powershell
+cd backend
 npm ci
-npx expo start --go
+Copy-Item .env.example .env
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Press **w** to open it in a browser. On your phone, use an Expo Go version that supports SDK 58 and scan the QR code while on the same Wi-Fi network as your computer.
+Open `backend/.env`. Put your PostgreSQL username, password, host, port and database name in `DATABASE_URL`. Paste the random value from the last command into `JWT_SECRET`. Keep both values in the backend only.
 
-## Demo login
+```sh
+npx prisma db push
+npx prisma generate
+npm start
+```
 
-- Email: `reader@bookcorner.com`
-- Password: `Read1234!`
+Leave this terminal open. Visit http://localhost:3000 to check that the API is running. After the first setup, just start PostgreSQL and run `npm start` in the backend folder.
 
-You can also tap **Fill demo credentials** on the login screen.
+## 2. Open the app
 
-## What you can do
+Open a second terminal in the main folder. Run `npm ci`. Copy the main folder's `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` for your device. Leave off the final slash.
 
-- Search or filter your library, open a book, add or edit it, and confirm before deleting it.
-- Track pages read and save your ratings, reviews, quotes, and favorites.
-- Open sample friend profiles and see a recommendation in My Library.
-- Join the weekly reading challenge and log the chapters you read.
+| Where you open Expo | API address |
+| --- | --- |
+| Web on the same computer or iOS simulator | `http://localhost:3000` |
+| Android Studio emulator | `http://10.0.2.2:3000` |
+| Physical phone | Use the computer's Wi-Fi IPv4 address, for example `http://192.168.1.20:3000` |
 
-Book and login forms use Zod validation. Your books and personal challenge progress are saved locally so they are still there when you reopen the app.
+For a phone, put both devices on the same Wi-Fi. On Windows, run `ipconfig` to find the address. Try opening the API address in the phone browser first.
 
-## Quick demo
+Run `npx expo start --go`. Press **w** for web or scan the QR code with Expo Go for SDK 58. Restart Expo after changing the address.
 
-1. Tap **Sign in** with both fields empty to see the validation, then use the demo login.
-2. Add a book, open its details, and edit the current page. Reopen the app and sign in again to check that the change was saved.
-3. Search for a title, then try deleting your test book. Tap **Keep book** once to see how cancellation works.
+## Try it out
 
-## Project One limits
+1. Choose **Open my library** and **New here? Create an account**. Enter a name, a test email and a password with at least eight characters. Sign in with the same email and password.
+2. Add a book. Change the current page, give it a rating and save a review. Search by title or author and check your profile.
+3. Restart the API and app. Sign back in and check the page number. Try a second account to see its own empty library.
+4. Go back to the first account. Try **Keep book** before confirming the delete. Sign in again to check the book is gone.
 
-The login and friend activity use sample data. There’s no online account or cross-device syncing. You’ll sign in again when you restart the app.
+Run `npm test` inside `backend` to check login, validation, book changes and permissions with temporary accounts. The main folder's tests cover the original book form and Project One storage helper.
 
-## Screens
+## What I tested and what is still local
 
-[Screen flow](screen-flow.png) · [App screenshots](screenshots.png)
+I tested this version on Windows using Expo web in Chrome at phone width, Node.js 22 and PostgreSQL 17. I haven't tested this version on a physical phone. The app needs the API to open and save books. Closing the app clears the session, so sign in again when you reopen it.
 
-The screenshots are from the Expo web preview at phone width. See [DEMO.md](DEMO.md) for the walkthrough. Run `npm test` to check validation and local storage.
+Friend profiles, activity and suggestions use sample data. The weekly challenge saves chapters on the device separately for each reader. Books from the old demo library aren't imported.
 
-## AI and design tools
+## Project files
 
-I used AI to understand parts of the code, work through code suggestions, write the setup steps in the README, and make the screen-flow diagram. Before pushing to GitHub, I also used AI to plan which changes would go together in each feature commit. I used Figma to explore logo ideas, try different colors, and decide on the app’s overall look.
+[API endpoints and examples](backend/README.md) · [Screen flow](screen-flow.png) · [Database diagram](database.png) · [Screenshots](screenshots.png) · [Demo](DEMO.md)

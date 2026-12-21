@@ -1,28 +1,8 @@
-# BookCorner
+# Trying BookCorner
 
-BookCorner is a reading tracker for students and casual readers.
-
-Run the app from this folder:
-
-    npm ci
-    npx expo start --go
-
-Press w for the browser preview. Use Node.js 22.13 or later from the Node 22 LTS line.
-
-From the welcome screen, open the login page and tap **Fill demo credentials**.
-After signing in, search the sample library by title or author, filter by reading
-status, and tap a book to see its details. Use **Back to library** to return to
-your results or **Log out** to return to the welcome screen.
-
-## Demo
-
-1. Submit the empty login form, then sign in with **Fill demo credentials**.
-2. Search for a book, select a status filter, and open a result.
-3. Add a book and edit its progress, rating, review, favorite quote, and favorite status. Check those highlights in **My profile**, then try deleting a book. Choose **Keep book** once to demonstrate canceling deletion.
-4. Add another book, restart Expo, and sign in again to check that the book was saved.
-5. Check the friend recommendation in the library and open a friend’s profile from **Friends & activity**.
-6. Open **Challenges**, join the weekly five-chapter challenge, and log a chapter to compare with sample friends.
-
-Login, friend activity, and the friends’ challenge progress use demo data. Book changes and your own challenge progress are stored locally with AsyncStorage.
-
-Run the validation and storage checks with `npm test`.
+1. Open the welcome screen. Try an empty sign-in, then register and sign in. The form is in `src/app/login.tsx`. The server checks the fields again in `backend/validation.js`.
+2. Show `backend/authRoutes.js` and `backend/requireLogin.js`. Registration saves a bcrypt hash. Login checks the password and returns a token. The middleware checks that token before opening the library.
+3. Add a book and try a page higher than the total. Correct it and save. Open the details, edit the page, favorite the book and write a review. Check the library, filters and profile.
+4. Open `src/context/AuthContext.tsx`, `api.js` and `BooksContext.jsx`. The context shares the session. The request sends the token and the library updates when the server replies.
+5. Sign out and try another account. In `backend/bookRoutes.js`, point out how the book ID and reader ID are checked together. Show the one-to-many relationship in `backend/schema.prisma`.
+6. Restart the API and reload Expo. Sign in again, search for the edited book, cancel a deletion and then confirm it. Sign back in to show the empty library.
