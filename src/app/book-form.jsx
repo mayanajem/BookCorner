@@ -2,7 +2,7 @@ import BookPicker from "../components/BookPicker";
 import { findPopularBook } from "../data/popularBooks";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { Platform, ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BookField from "../components/BookField";
 import LibraryStatus from "../components/LibraryStatus";
@@ -130,12 +130,12 @@ function firstValue(value) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#F8F5EF" },
-  content: { width: "100%", maxWidth: 620, alignSelf: "center", padding: 24, gap: 14 },
-  heading: { color: "#29483E", fontSize: 32, fontWeight: "600" },
+  content: { width: "100%", maxWidth: 620, alignSelf: "center", padding: 18, paddingBottom: 40, gap: 14 },
+  heading: { color: "#29483E", fontSize: 34, fontFamily: Platform.OS === "android" ? "serif" : "Georgia" },
   link: { color: "#29483E", fontWeight: "600", paddingVertical: 5 },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   favorite: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  option: { backgroundColor: "#E3E9DF", paddingHorizontal: 10, borderRadius: 8 },
+  option: { backgroundColor: "#E3E9DF", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
   selected: { backgroundColor: "#29483E" },
   lightText: { color: "#FFFFFF", fontWeight: "700" },
   error: { color: "#A03026" },

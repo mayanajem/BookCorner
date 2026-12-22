@@ -45,18 +45,17 @@ export default function BookDetails() {
           <LibraryStatus loading={loading} error={loadError} onRetry={reload} />
         ) : book ? (
           <View style={styles.details}>
-            <BookCover book={book} width={120} />
+            <View style={styles.cover}><BookCover book={book} width={122} /></View>
             <Text accessibilityRole="header" style={styles.heading}>{book.title}</Text>
-            <Text style={styles.text}>By {book.author}</Text>
-            <Text style={styles.text}>Genre: {book.genre}</Text>
-            <Text style={styles.text}>Status: {book.status}</Text>
+            <Text style={styles.author}>By {book.author}</Text>
+            <Text style={styles.meta}>{book.genre}  ·  {book.status}</Text>
             <Text style={styles.text}>{book.currentPage} of {book.totalPages} pages read</Text>
             {book.rating ? <Text style={styles.text}>Rating: {book.rating} / 5</Text> : null}
             {book.favorite ? <Text style={styles.text}>Favorite book</Text> : null}
             {book.review ? <Text style={styles.text}>Review: {book.review}</Text> : null}
             {book.quote ? <Text style={styles.text}>Favorite quote: “{book.quote}”</Text> : null}
             {book.notes ? <Text style={styles.text}>{book.notes}</Text> : null}
-            <Link href={{ pathname: "/book-form", params: { bookId: book.id } }} style={styles.backText}>Edit book</Link>
+            <Link href={{ pathname: "/book-form", params: { bookId: book.id } }} style={styles.edit}>Edit book</Link>
             {confirmDelete ? (
               <View style={styles.confirm}>
                 <Text style={styles.text}>Delete this book from your library?</Text>
@@ -84,8 +83,12 @@ const styles = StyleSheet.create({
   back: { alignSelf: "flex-start", paddingVertical: 10 },
   backText: { color: "#29483E", fontWeight: "600", fontSize: 15 },
   details: { backgroundColor: "#FFFFFF", borderColor: "#DDDCD1", borderWidth: 1, borderRadius: 16, padding: 20, gap: 12 },
-  heading: { color: "#29483E", fontSize: 32, fontFamily: Platform.select({ android: "serif", default: "Georgia" }) },
-  text: { color: "#657167", fontSize: 16 },
+  cover: { alignItems: "center" },
+  author: { textAlign: "center", color: "#657167", fontSize: 16 },
+  meta: { textAlign: "center", backgroundColor: "#E3E9DF", color: "#29483E", padding: 9, borderRadius: 8 },
+  edit: { backgroundColor: "#29483E", color: "white", textAlign: "center", padding: 14, fontWeight: "600", borderRadius: 12, overflow: "hidden" },
+  heading: { textAlign: "center", color: "#29483E", fontSize: 32, fontFamily: Platform.select({ android: "serif", default: "Georgia" }) },
+  text: { color: "#435549", fontSize: 16, lineHeight: 23 },
   confirm: { gap: 10 },
-  danger: { color: "#A03026", fontWeight: "600" },
+  danger: { textAlign: "center", paddingVertical: 10, color: "#A03026", fontWeight: "600" },
 });

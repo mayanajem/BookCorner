@@ -1,6 +1,6 @@
 import { Link } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
 import { useAuth } from "../context/AuthContext";
@@ -116,7 +116,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#F8F5EF" },
   content: { width: "100%", maxWidth: 620, alignSelf: "center", padding: 24, gap: 12 },
-  heading: { color: "#29483E", fontSize: 36, fontWeight: "600" },
+  heading: { color: "#29483E", fontSize: 36, fontFamily: Platform.OS === "android" ? "serif" : "Georgia" },
   body: { color: "#657167", fontSize: 15, lineHeight: 21 },
   label: { color: "#252A26", fontSize: 15, fontWeight: "600", marginTop: 6 },
   input: { color: "#252A26", fontSize: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DDDCD1", borderRadius: 10, padding: 12 },
