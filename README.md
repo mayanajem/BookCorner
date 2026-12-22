@@ -42,7 +42,7 @@ Run `npx expo start --go`. Press **w** for web or scan the QR code with Expo Go 
 ## Try it out
 
 1. Choose **Open my library** and **New here? Create an account**. Enter a name, a test email and a password with at least eight characters. Sign in with the same email and password.
-2. Add a book. Change the current page, give it a rating and save a review. Search by title or author and check your profile.
+2. In **Add book**, search the 18 popular titles by name or author. Tap a cover to fill the form or enter your own book. Check the page count for your edition. Change the current page, give it a rating and save a review. Search by title or author and check your profile.
 3. Restart the API and app. Sign back in and check the page number. Try a second account to see its own empty library.
 4. Go back to the first account. Try **Keep book** before confirming the delete. Sign in again to check the book is gone.
 
@@ -51,6 +51,8 @@ Run `npm test` inside `backend` to check login, validation, book changes and per
 ## What I tested and what is still local
 
 I tested this version on Windows using Expo web in Chrome at phone width, Node.js 22 and PostgreSQL 17. I haven't tested this version on a physical phone. The app needs the API to open and save books. Closing the app clears the session, so sign in again when you reopen it.
+
+Covers come from [Open Library](https://openlibrary.org/dev/docs/api/covers). If a cover is unavailable, the book title appears instead. No book text is included.
 
 Friend profiles, activity and suggestions use sample data. The weekly challenge saves chapters on the device separately for each reader. Books from the old demo library aren't imported.
 
