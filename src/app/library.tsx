@@ -1,3 +1,4 @@
+import BookCover from "../components/BookCover";
 import { Link, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -15,9 +16,7 @@ type SampleBook = (typeof sampleBooks)[number];
 function BookCard({ book, onOpen }: { book: SampleBook; onOpen: (book: SampleBook) => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`Open ${book.title}`} onPress={() => onOpen(book)} style={styles.card}>
-      <View style={[styles.cover, { backgroundColor: book.color }]}>
-        <Text style={styles.coverTitle}>{book.title}</Text>
-      </View>
+      <BookCover book={book} />
       <View style={styles.bookInfo}>
         <Text style={styles.bookTitle}>{book.title}</Text>
         <Text style={styles.author}>{book.author}</Text>
@@ -100,8 +99,6 @@ const styles = StyleSheet.create({
   list: { marginTop: 10, gap: 12 },
   sections: { flexDirection: "row", flexWrap: "wrap", gap: 16 },
   card: { flexDirection: "row", alignItems: "center", gap: 16, padding: 14, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DDDCD1" },
-  cover: { width: 70, minHeight: 92, borderRadius: 5, padding: 9, justifyContent: "center" },
-  coverTitle: { color: "#FFFFFF", fontFamily: serif, fontSize: 13 },
   bookInfo: { flex: 1, gap: 6 },
   bookTitle: { color: "#252A26", fontFamily: serif, fontSize: 20 },
   author: { color: "#657167", fontSize: 15 },

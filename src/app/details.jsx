@@ -1,3 +1,4 @@
+import BookCover from "../components/BookCover";
 import { Link, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -44,6 +45,7 @@ export default function BookDetails() {
           <LibraryStatus loading={loading} error={loadError} onRetry={reload} />
         ) : book ? (
           <View style={styles.details}>
+            <BookCover book={book} width={120} />
             <Text accessibilityRole="header" style={styles.heading}>{book.title}</Text>
             <Text style={styles.text}>By {book.author}</Text>
             <Text style={styles.text}>Genre: {book.genre}</Text>

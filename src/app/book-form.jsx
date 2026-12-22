@@ -1,3 +1,5 @@
+import BookPicker from "../components/BookPicker";
+import { findPopularBook } from "../data/popularBooks";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
@@ -37,6 +39,14 @@ function BookForm() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  function selectBook(choice) {
+    setTitle(choice.title);
+    setAuthor(choice.author);
+    setGenre(choice.genre);
+    setTotal(String(choice.totalPages));
+    setError("");
+  }
+
   function goBack() {
     if (router.canGoBack()) router.back();
     else router.replace("/library");
@@ -75,6 +85,7 @@ function BookForm() {
         </Text>
         {(!bookId || book) && (
           <>
+            {!bookId && <BookPicker selected={findPopularBook(title, author)} onSelect={selectBook} />}
             <BookField label="Book title" value={title} onChangeText={setTitle} />
             <BookField label="Author" value={author} onChangeText={setAuthor} />
             <BookField label="Genre" value={genre} onChangeText={setGenre} />
